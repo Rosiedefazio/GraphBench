@@ -19,13 +19,16 @@ otherwise looks like a very bad model rather than a missing flag.
 
 Standalone tools
 ----------------
-    python llama_server.py info --url http://127.0.0.1:8080
-    python llama_server.py ping --url http://127.0.0.1:8080 \
-                                --image ../inputs/graph_001.png
+    python llama_server.py info
+    python llama_server.py ping --image ../inputs/graph_001.png
 
 Environment
 -----------
-    LLAMA_SERVER_URL    default http://127.0.0.1:8080
+Values are read from the repo `.env` file first and then from the real
+environment; an exported variable always wins over the file.  No server
+address is baked into this file -- see `.env`.
+
+    LLAMA_SERVER_URL    REQUIRED. llama.cpp server to talk to
     LLAMA_MODEL         model id to send (default: whatever the server reports)
     LLAMA_MAX_TOKENS    default 1200
     LLAMA_TEMPERATURE   default 0.0 (benchmark runs should be deterministic)
@@ -46,7 +49,50 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-DEFAULT_URL = "http://192.168.2.44:8080"
+# The server address lives in .env, not here, so retargeting the benchmark is a
+# config edit rather than a code edit.
+URL_ENV_VAR = "LLAMA_SERVER_URL"
+
+
+def load_env(path: str | Path | None = None) -> dict:
+    """Minimal `.env` loader -- stdlib only, no python-dotenv dependency.
+
+    Parses `KEY=VALUE` lines from the repo `.env` into `os.environ` using
+    `setdefault`, so a variable that is genuinely exported still beats the
+    file.  Blank lines, `#` comments, an optional `export ` prefix and matched
+    quotes are all handled.  Returns the pairs found, whether or not they were
+    applied.
+
+    Called once at import so that `--model-fn llama_server:llama`, the CLI here
+    and `nail_server.py` (which imports this module) all see the same config.
+    """
+    here = Path(__file__).resolve().parent
+    candidates = [Path(path)] if path else [here.parent / ".env",
+                                            here / ".env",
+                                            Path.cwd() / ".env"]
+    loaded: dict[str, str] = {}
+    for cand in candidates:
+        if not cand.is_file():
+            continue
+        for raw in cand.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            if line[:7].lower() == "export ":
+                line = line[7:].lstrip()
+            key, _, value = line.partition("=")
+            key, value = key.strip(), value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            if not key:
+                continue
+            loaded[key] = value
+            os.environ.setdefault(key, value)
+        break                      # first .env found wins
+    return loaded
+
+
+load_env()
 
 
 def _env(name: str, default):
@@ -60,6 +106,24 @@ class LlamaServerError(RuntimeError):
     pass
 
 
+def _resolve_url(url: str | None = None) -> str:
+    """Explicit argument > LLAMA_SERVER_URL (.env or exported) > clear error.
+
+    There is deliberately no hardcoded fallback address.  Guessing a host means
+    a misconfigured run either hangs, or worse, quietly scores whatever model
+    happens to be listening somewhere.
+    """
+    resolved = url or _env(URL_ENV_VAR, None)
+    if not resolved:
+        raise LlamaServerError(
+            f"no llama.cpp server URL configured ({URL_ENV_VAR} is unset).\n"
+            f"  set it in the repo .env, e.g.\n"
+            f"      {URL_ENV_VAR}=http://127.0.0.1:8080\n"
+            f"  or export it, or pass --url"
+        )
+    return str(resolved).rstrip("/")
+
+
 class LlamaServer:
     """Minimal client for one llama-server instance (OpenAI-compatible API)."""
 
@@ -67,7 +131,10 @@ class LlamaServer:
                  max_tokens: int | None = None, temperature: float | None = None,
                  timeout: float | None = None, api_key: str | None = None,
                  retries: int = 2):
-        self.url = str(_env("LLAMA_SERVER_URL", url or DEFAULT_URL)).rstrip("/")
+        # An explicit url argument beats LLAMA_SERVER_URL.  nail_server passes
+        # its own resolved address, so a LLAMA_SERVER_URL in .env cannot hijack
+        # that adapter onto a different host.
+        self.url = _resolve_url(url)
         self.model = model or _env("LLAMA_MODEL", None)
         self.max_tokens = int(max_tokens if max_tokens is not None
                               else _env("LLAMA_MAX_TOKENS", 1200))
@@ -276,7 +343,8 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["info", "ping"],
                     help="info = query the server; ping = one image, raw reply")
-    ap.add_argument("--url", default=None, help=f"default {DEFAULT_URL}")
+    ap.add_argument("--url", default=None,
+                    help=f"server URL (default: {URL_ENV_VAR} from .env)")
     ap.add_argument("--model", default=None)
     ap.add_argument("--image", default=None, help="image for ping "
                     "(default: ../inputs/graph_001.png)")

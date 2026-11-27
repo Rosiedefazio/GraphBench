@@ -1,8 +1,8 @@
 """
 nail_server.py -- adapter for the local Nail-Qwen3.6 vision server.
 
-Model discovered at http://127.0.0.1:9931/props
------------------------------------------------
+Model discovered on the local server (address: NAIL_SERVER_URL in .env)
+----------------------------------------------------------------------
     model_alias : nail_qwen3.6_iq4xs
     model_path  : Nail-Qwen3.6-35B-A3B-MTP-UD-IQ4_XS.gguf
     model_ftype : IQ4_XS - 4.25 bpw
@@ -42,7 +42,11 @@ llama.cpp adapter uses.
 
 Environment
 -----------
-    NAIL_SERVER_URL     default http://127.0.0.1:9931
+Values are read from the repo `.env` file first and then from the real
+environment; an exported variable always wins over the file.  The file is
+parsed by `llama_server.load_env()`, which runs when this module imports it.
+
+    NAIL_SERVER_URL     REQUIRED. Nail server address (set it in .env)
     NAIL_MODEL          default nail_qwen3.6_iq4xs
     NAIL_MAX_TOKENS     default 8192 (reasoning model needs headroom)
     NAIL_TEMPERATURE    default 0.0 (deterministic benchmark)
@@ -63,7 +67,8 @@ if str(_HERE) not in sys.path:
 
 from llama_server import LlamaServer, LlamaServerError  # noqa: E402
 
-NAIL_URL = "http://127.0.0.1:9931"
+# The server address lives in .env, not here; URL_ENV_VAR names the key.
+URL_ENV_VAR = "NAIL_SERVER_URL"
 NAIL_MODEL = "nail_qwen3.6_iq4xs"
 NAIL_MAX_TOKENS = 8192
 NAIL_TIMEOUT = 900
@@ -76,6 +81,23 @@ def _env(name: str, default=None):
     return raw
 
 
+def _server_url(cli_url: str | None = None) -> str:
+    """--url flag > NAIL_SERVER_URL (.env or exported) > clear error.
+
+    No hardcoded fallback: pointing this adapter at some other server would
+    still produce a plausible-looking CSV for a model that never ran.
+    """
+    url = cli_url or _env(URL_ENV_VAR, None)
+    if not url:
+        raise LlamaServerError(
+            f"no Nail server URL configured ({URL_ENV_VAR} is unset).\n"
+            f"  set it in the repo .env, e.g.\n"
+            f"      {URL_ENV_VAR}=http://127.0.0.1:9931\n"
+            f"  or export it, or pass --url"
+        )
+    return url
+
+
 _SERVER: LlamaServer | None = None
 
 
@@ -83,7 +105,7 @@ def _server() -> LlamaServer:
     global _SERVER
     if _SERVER is None:
         _SERVER = LlamaServer(
-            url=_env("NAIL_SERVER_URL", NAIL_URL),
+            url=_server_url(),
             model=_env("NAIL_MODEL", NAIL_MODEL),
             max_tokens=int(_env("NAIL_MAX_TOKENS", NAIL_MAX_TOKENS)),
             temperature=float(_env("NAIL_TEMPERATURE", 0.0)),
@@ -114,7 +136,7 @@ def preflight() -> dict:
                 "  refused instead of scored.\n"
                 "  fix: restart llama-server with the multimodal projector:\n"
                 f"       llama-server -m <{NAIL_MODEL}.gguf> "
-                "--mmproj <mmproj-model.gguf> --port 9931\n"
+                "--mmproj <mmproj-model.gguf> --port <port>\n"
                 f"\n  original: {exc}"
             ) from None
         raise
@@ -141,15 +163,19 @@ def main(argv=None) -> int:
     )
     ap.add_argument("cmd", choices=["info", "ping"],
                     help="info = what is this server; ping = one image, raw reply")
-    ap.add_argument("--url", default=None, help=f"default {NAIL_URL}")
+    ap.add_argument("--url", default=None,
+                    help=f"server URL (default: {URL_ENV_VAR} from .env)")
     ap.add_argument("--image", default=None,
                     help="image for ping (default: ../inputs/graph_001.png)")
     ap.add_argument("--prompt", default="Describe this plot in one sentence.")
     ap.add_argument("--max-tokens", type=int, default=None)
     args = ap.parse_args(argv)
 
-    srv = LlamaServer(url=args.url or NAIL_URL, model=NAIL_MODEL,
-                      max_tokens=args.max_tokens or NAIL_MAX_TOKENS,
+    # precedence: --url flag > NAIL_SERVER_URL (.env or exported) > clear error
+    srv = LlamaServer(url=_server_url(args.url),
+                      model=_env("NAIL_MODEL", NAIL_MODEL),
+                      max_tokens=args.max_tokens
+                      or int(_env("NAIL_MAX_TOKENS", NAIL_MAX_TOKENS)),
                       timeout=float(_env("NAIL_TIMEOUT", NAIL_TIMEOUT)))
 
     try:
