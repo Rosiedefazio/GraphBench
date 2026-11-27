@@ -1567,6 +1567,10 @@ def main(argv=None) -> int:
     ap.add_argument("--beam", action="store_true",
                     help="run benchmark against Beam API model; sets --model-fn beam_model_fn:beam "
                          "and --model beam")
+    ap.add_argument("--nail", action="store_true",
+                    help="run benchmark against the local Nail-Qwen3.6 server at "
+                         "127.0.0.1:9931; sets --model-fn nail_server:nail, --model "
+                         "nail_qwen3.6_iq4xs and a dedicated --out-dir")
     ap.add_argument("--save-responses", action="store_true", default=True)
     ap.add_argument("--keep-work", action="store_true",
                     help="keep rendered PDFs/PNGs for inspection")
@@ -1585,6 +1589,20 @@ def main(argv=None) -> int:
         if not args.model or args.model == "oracle":
             args.model = "beam"
         args.model_fn = "beam_model_fn:beam"
+
+    # --nail convenience flag: local Nail-Qwen3.6 server (127.0.0.1:9931).
+    # Results go to their own folder so they can never overwrite the runs
+    # already in results/.
+    if args.nail:
+        if args.model_fn and args.model_fn != "nail_server:nail":
+            raise SystemExit("--nail and --model-fn are mutually exclusive")
+        if args.beam:
+            raise SystemExit("--nail and --beam are mutually exclusive")
+        if not args.model or args.model == "oracle":
+            args.model = "nail_qwen3.6_iq4xs"
+        args.model_fn = "nail_server:nail"
+        if args.out_dir == DEFAULT_RESULTS:
+            args.out_dir = DEFAULT_RESULTS / "nail_qwen3.6_iq4xs"
 
     if args.ping:
         return ping(args)

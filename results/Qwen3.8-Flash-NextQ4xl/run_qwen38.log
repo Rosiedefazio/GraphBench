@@ -1,4 +1,4 @@
-adapter ready: model=qwen3.8-flash-next-unsloth-ud-q4_k_xl  url=http://192.168.2.44:8080  n_ctx=131072  vision=True
+adapter ready: model=qwen3.8-flash-next-unsloth-ud-q4_k_xl  url=***********  n_ctx=131072  vision=True
 [  1/50] graph_001 ... correct     comp=True  vis=0.477 score=0.717
 [  2/50] graph_002 ... unscorable  comp=True  vis=0.973 score=0.8177
 [  3/50] graph_003 ... correct     comp=True  vis=0.661 score=0.7815

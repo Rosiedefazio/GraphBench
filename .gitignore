@@ -44,3 +44,11 @@ OG example/
 
 # Results (optional — uncomment if you don't want to track them)
 # results/
+results_qwen3.8-flash-next_20261124_192357.csv
+responses_qwen3.8-flash-next_20261124_184247.jsonl
+responses_nail_qwen3.6_iq4xs_20261127_140511.jsonl
+results_nail_qwen3.6_iq4xs_20261127_140511.csv
+
+
+#adhoc notes 
+notes.md
