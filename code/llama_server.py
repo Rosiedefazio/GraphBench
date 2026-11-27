@@ -10,8 +10,6 @@ Vision is the thing to get right.  A multimodal GGUF on its own is *not*
 enough -- llama.cpp needs the separate multimodal projector, or the server
 silently drops image content and answers from the text alone:
 
-    llama-server -m model.gguf --mmproj mmproj-model.gguf \
-                 --host 127.0.0.1 --port 8080 -ngl 999 -c 8192
 
 `preflight()` below checks exactly that (GET /props -> modalities.vision) and
 refuses to run a 50-sample benchmark against a server that cannot see, which
@@ -118,7 +116,6 @@ def _resolve_url(url: str | None = None) -> str:
         raise LlamaServerError(
             f"no llama.cpp server URL configured ({URL_ENV_VAR} is unset).\n"
             f"  set it in the repo .env, e.g.\n"
-            f"      {URL_ENV_VAR}=http://127.0.0.1:8080\n"
             f"  or export it, or pass --url"
         )
     return str(resolved).rstrip("/")

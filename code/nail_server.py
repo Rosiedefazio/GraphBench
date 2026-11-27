@@ -92,7 +92,6 @@ def _server_url(cli_url: str | None = None) -> str:
         raise LlamaServerError(
             f"no Nail server URL configured ({URL_ENV_VAR} is unset).\n"
             f"  set it in the repo .env, e.g.\n"
-            f"      {URL_ENV_VAR}=http://127.0.0.1:9931\n"
             f"  or export it, or pass --url"
         )
     return url
