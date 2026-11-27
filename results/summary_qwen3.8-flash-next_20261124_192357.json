@@ -1,0 +1,26 @@
+{
+  "model": "qwen3.8-flash-next",
+  "dataset": "C:\\Users\\Banin\\Desktop\\For_fun\\benchmark\\code\\benchmark_dataset.json",
+  "n_samples": 50,
+  "weights": {
+    "math": 0.4,
+    "compilable": 0.15,
+    "visual": 0.35,
+    "exact": 0.1
+  },
+  "composite_mean": 0.6812379999999999,
+  "math_mean_over_scorable": 0.9361702127659575,
+  "math_coverage": 0.94,
+  "compile_rate": 0.54,
+  "visual_f1_mean": 0.8464333333333335,
+  "exact_matches": 0,
+  "by_category": {
+    "A": 0.8551866666666667,
+    "B": 0.7878999999999999,
+    "C": 0.46154999999999996,
+    "D": 0.5384749999999999,
+    "E": 0.8047,
+    "F": 0.4205
+  },
+  "csv": "C:\\Users\\Banin\\Desktop\\For_fun\\benchmark\\results\\results_qwen3.8-flash-next_20261124_192357.csv"
+}

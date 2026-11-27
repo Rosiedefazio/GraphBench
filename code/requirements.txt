@@ -1,0 +1,25 @@
+# --- Benchmark runtime dependencies -------------------------------------------
+# Everything the scorer (score_benchmark.py) needs; adapters in
+# example_model_fn.py use only the standard library.
+numpy            # raster math for visual similarity + numerical equivalence
+pandas           # results tables
+Pillow           # image handling / resizing
+pdf2image        # PDF -> PNG rasterising (needs poppler-compatible `pdftoppm` on PATH;
+                 # MiKTeX ships one)
+sympy            # parsing + numerical equivalence of recovered expressions
+
+# --- External, not installable with pip ---------------------------------------
+# pdflatex (MiKTeX/TeX Live) must be on PATH; without it nothing compiles and
+# every `compilable` column comes out False.
+
+# --- Removed -------------------------------------------------------------------
+# PyLaTeX-Engine  -> does not exist on PyPI (the real package is `pylatex`) and
+#                    nothing imports it. pdflatex is driven via subprocess instead.
+# matplotlib      -> only used by the old input-rendering fallback, which is gone.
+# pyzmq           -> only used by the superseded run_benchmark.py IPC path.
+
+# --- Local llama.cpp server ----------------------------------------------------
+# code/llama_server.py (the llama.cpp adapter) is standard-library only: it
+# posts to llama-server's OpenAI-compatible endpoint with urllib, so there is
+# nothing to pip-install.  It does need a *multimodal* server, i.e. one started
+# with --mmproj; see the module docstring.

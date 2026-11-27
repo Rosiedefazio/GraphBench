@@ -1,0 +1,89 @@
+adapter ready: model=qwen3.8-flash-next-unsloth-ud-q4_k_xl  url=http://192.168.2.44:8080  n_ctx=131072  vision=True
+[  1/50] graph_001 ... correct     comp=True  vis=0.477 score=0.717
+[  2/50] graph_002 ... unscorable  comp=True  vis=0.973 score=0.8177
+[  3/50] graph_003 ... correct     comp=True  vis=0.661 score=0.7815
+[  4/50] graph_004 ... correct     comp=True  vis=0.712 score=0.7992
+[  5/50] graph_005 ... correct     comp=True  vis=0.955 score=0.8844
+[  6/50] graph_006 ... correct     comp=True  vis=1.000 score=0.9
+[  7/50] graph_007 ... correct     comp=True  vis=0.579 score=0.7527
+[  8/50] graph_008 ... correct     comp=True  vis=0.780 score=0.8229
+[  9/50] graph_009 ... correct     comp=False vis=nan score=0.6154
+[ 10/50] graph_010 ... correct     comp=True  vis=0.962 score=0.8867
+[ 11/50] graph_011 ... unscorable  comp=True  vis=1.000 score=0.8333
+[ 12/50] graph_012 ... correct     comp=True  vis=0.668 score=0.7838
+[ 13/50] graph_013 ... unscorable  comp=True  vis=0.626 score=0.6152
+[ 14/50] graph_014 ... unscorable  comp=True  vis=0.960 score=0.8101
+[ 15/50] graph_015 ... unscorable  comp=True  vis=0.592 score=0.5952
+[ 16/50] graph_016 ... correct     comp=True  vis=0.922 score=0.8726
+[ 17/50] graph_017 ... unscorable  comp=True  vis=0.830 score=0.7343
+[ 18/50] graph_018 ... unscorable  comp=False vis=nan score=0.0
+[ 19/50] graph_019 ... unscorable  comp=True  vis=0.938 score=0.7974
+[ 20/50] graph_020 ... unscorable  comp=True  vis=0.751 score=0.6883
+[ 21/50] graph_021 ... unscorable  comp=True  vis=0.648 score=0.6283
+[ 22/50] graph_022 ... unscorable  comp=False vis=nan score=0.0
+[ 23/50] graph_023 ... unscorable  comp=True  vis=1.000 score=0.8333
+[ 24/50] graph_024 ... correct     comp=False vis=nan score=0.6154
+[ 25/50] graph_025 ... correct     comp=False vis=nan score=0.6154
+[ 26/50] graph_026 ... correct     comp=False vis=nan score=0.6154
+[ 27/50] graph_027 ... unscorable  comp=False vis=nan score=0.0
+[ 28/50] graph_028 ... incorrect   comp=False vis=nan score=0.0
+[ 29/50] graph_029 ... correct     comp=False vis=nan score=0.6154
+[ 30/50] graph_030 ... correct     comp=False vis=nan score=0.6154
+[ 31/50] graph_031 ... incorrect   comp=False vis=nan score=0.0
+[ 32/50] graph_032 ... correct     comp=False vis=nan score=0.6154
+[ 33/50] graph_033 ... correct     comp=False vis=nan score=0.6154
+[ 34/50] graph_034 ... unscorable  comp=False vis=nan score=0.0
+[ 35/50] graph_035 ... incorrect   comp=False vis=nan score=0.0
+[ 36/50] graph_036 ... correct     comp=False vis=nan score=0.6154
+[ 37/50] graph_037 ... unscorable  comp=False vis=nan score=0.0
+[ 38/50] graph_038 ... correct     comp=False vis=nan score=0.6154
+[ 39/50] graph_039 ... correct     comp=False vis=nan score=0.6154
+[ 40/50] graph_040 ... correct     comp=True  vis=0.932 score=0.8762
+[ 41/50] graph_041 ... unscorable  comp=True  vis=0.571 score=0.583
+[ 42/50] graph_042 ... unscorable  comp=False vis=nan score=0.0
+[ 43/50] graph_043 ... correct     comp=True  vis=1.000 score=0.9
+[ 44/50] graph_044 ... correct     comp=False vis=nan score=0.6154
+[ 45/50] graph_045 ... unscorable  comp=True  vis=1.000 score=0.8332
+[ 46/50] graph_046 ... unscorable  comp=False vis=nan score=0.0
+[ 47/50] graph_047 ... unscorable  comp=True  vis=0.564 score=0.5788
+[ 48/50] graph_048 ... unscorable  comp=False vis=nan score=0.0
+[ 49/50] graph_049 ... unscorable  comp=True  vis=0.597 score=0.5981
+[ 50/50] graph_050 ... unscorable  comp=True  vis=0.506 score=0.5451
+
+==============================================================================
+BENCHMARK RESULTS  model=qwen3.8-flash-next
+==============================================================================
+samples: 50   model errors: 0   scorer errors: 0
+composite score          0.5571   (weights {'math': 0.4, 'compilable': 0.15, 'visual': 0.35, 'exact': 0.1})
+math correct               24.0 / 27 scorable   (0.8889 over scorable, coverage 54%)
+  verdicts             {'correct': np.int64(24), 'unscorable': np.int64(23), 'incorrect': np.int64(3)}
+latex found / compilable   49 / 27  (compile rate 54%, 27 as written)
+blank compiled output         0
+visual F1 (ink overlap)      0.7854   (precision 0.790 / recall 0.791; old MSE metric would say 0.2677)
+exact LaTeX matches           0 / 50
+
+by category
+  cat    n  composite    math   cov  compile  visual  exact
+  A     15     0.7743   1.000   67%      93%   0.782      0
+  B      8     0.5693   1.000   12%      75%   0.848      0
+  C      8     0.3846   0.714   88%       0%     -        0
+  D      8     0.3846   0.833   75%       0%     -        0
+  E      6     0.6346   1.000   50%      67%   0.876      0
+  F      5     0.3444     -      0%      60%   0.555      0
+
+unscorable math (23): first few reasons
+  graph_002: could not parse prediction | predicted='y = f(x) = x^3 - 3x'
+  graph_011: could not parse prediction | predicted='y = \\max(0,\\,x)'
+  graph_013: could not parse prediction | predicted='y = f(x) = e^{-x^2}'
+  graph_014: could not parse prediction | predicted='y = \\sqrt{x}, \\quad x \\in [0, 5]'
+  graph_015: could not parse prediction | predicted='y = f(x) = \\frac{1}{1 + e^{-x}}'
+
+compile/visual problems (22): first few
+  graph_009: pdflatex exit 1
+  graph_018: pdflatex exit 1
+  graph_022: pdflatex exit 1
+  graph_024: pdflatex exit 1
+  graph_025: pdflatex exit 1
+
+results : C:\Users\Banin\Desktop\For_fun\benchmark\results\results_qwen3.8-flash-next_20261124_184247.csv
+summary : C:\Users\Banin\Desktop\For_fun\benchmark\results\summary_qwen3.8-flash-next_20261124_184247.json
