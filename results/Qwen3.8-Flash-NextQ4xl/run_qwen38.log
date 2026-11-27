@@ -85,5 +85,5 @@ compile/visual problems (22): first few
   graph_024: pdflatex exit 1
   graph_025: pdflatex exit 1
 
-results : C:\Users\Banin\Desktop\For_fun\benchmark\results\results_qwen3.8-flash-next_20261124_184247.csv
-summary : C:\Users\Banin\Desktop\For_fun\benchmark\results\summary_qwen3.8-flash-next_20261124_184247.json
+results : \results\results_qwen3.8-flash-next_20261124_184247.csv
+summary : \results\summary_qwen3.8-flash-next_20261124_184247.json

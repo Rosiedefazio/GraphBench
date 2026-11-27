@@ -1,6 +1,6 @@
 {
   "model": "qwen3.8-flash-next",
-  "dataset": "C:\\Users\\Banin\\Desktop\\For_fun\\benchmark\\code\\benchmark_dataset.json",
+  "dataset": "",
   "n_samples": 50,
   "weights": {
     "math": 0.4,
@@ -22,5 +22,5 @@
     "E": 0.8047,
     "F": 0.4205
   },
-  "csv": "C:\\Users\\Banin\\Desktop\\For_fun\\benchmark\\results\\results_qwen3.8-flash-next_20261124_192357.csv"
+  "csv": "\\results_qwen3.8-flash-next_20261124_192357.csv"
 }

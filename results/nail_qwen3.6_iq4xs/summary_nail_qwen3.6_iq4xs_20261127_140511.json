@@ -1,6 +1,6 @@
 {
   "model": "nail_qwen3.6_iq4xs",
-  "dataset": "C:\\Users\\Banin\\Desktop\\For_fun\\benchmark\\code\\benchmark_dataset.json",
+  "dataset": "",
   "n_samples": 50,
   "weights": {
     "math": 0.4,
@@ -22,5 +22,5 @@
     "E": 0.6862833333333334,
     "F": 0.24616
   },
-  "csv": "C:\\Users\\Banin\\Desktop\\For_fun\\benchmark\\results\\nail_qwen3.6_iq4xs\\results_nail_qwen3.6_iq4xs_20261127_140511.csv"
+  "csv": "\\results_nail_qwen3.6_iq4xs_20261127_140511.csv"
 }

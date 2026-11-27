@@ -53,3 +53,7 @@ results_nail_qwen3.6_iq4xs_20261127_140511.csv
 #adhoc notes 
 notes.md
 results/RUN_NOTES.md
+
+# Benchmark answer key (ground-truth functions + LaTeX) - not for public
+code/benchmark_dataset.json
+code/benchmark_dataset.json.bak
